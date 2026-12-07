@@ -4,7 +4,7 @@
    برنامج مرخّص بمفتاح تنشيط. يُمنع النسخ أو إعادة التوزيع أو إزالة الترخيص أو حقوق الملكية.
    Licensed software. Copying, redistribution or removing licensing/copyright notices is prohibited. */
 if(window.top!==window.self){document.documentElement.innerHTML='';throw new Error('frame')}
-const OWNER={name:'MOHAMED SHOGI',wa:'966531162989',phone:'+966 53 116 2989',year:2026,ver:'1.2.3'};
+const OWNER={name:'MOHAMED SHOGI',wa:'966531162989',phone:'+966 53 116 2989',year:2026,ver:'1.2.4'};
 const LIC_PUB={"kty":"EC","crv":"P-256","x":"j-rKDYu9SbwShMuqdVIA7bdJizvxUEaz9dMB4Un_wxI","y":"3pVK2poSz5sRa843hu41ZMiSBwXz1tv5PCkPTyzgOEg"};
 const TRIAL_DAYS=14;
 let LANG=(()=>{try{return localStorage.getItem('lang')||'ar'}catch(e){return 'ar'}})();
@@ -68,7 +68,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- الحالة ---------- */
 let S={cfg:null,products:[],invoices:[],shifts:[],tab:'sell',cart:[],q:'',locked:true,pay:'cash',disc:0,cust:'',cartOpen:false,K:null,lic:{st:'trial',days:TRIAL_DAYS},iid:'',shType:null,shEmp:null,rc:''};
-const DEF={store:'',vat:'',rate:15,incl:true,pin:'',pinh:'',salt:'',phone:'',addr:'',footer:'شكراً لزيارتكم',paper:'80',employees:[],shiftNames:['صباحية','مسائية'],logo:''};
+const DEF={store:'',vat:'',rate:15,incl:true,pin:'',pinh:'',salt:'',phone:'',addr:'',footer:'شكراً لزيارتكم',paper:'80',autop:true,employees:[],shiftNames:['صباحية','مسائية'],logo:''};
 const PAYS={cash:'نقداً',card:'شبكة',transfer:'تحويل'};
 const PAYS2={cash:'نقداً Cash',card:'شبكة Card',transfer:'تحويل Transfer'};
 const FUEL_RE=/بنزين|ديزل|وقود|كيروسين|غاز|petrol|gasoline|diesel|fuel|unleaded|\b(91|95|98)\b/i;
@@ -351,6 +351,7 @@ function setV(){const c=S.cfg;return `${licCard(false)}
  <label>الهاتف</label><input id="c_phone" value="${esc(c.phone)}"><label>العنوان</label><input id="c_addr" value="${esc(c.addr)}">
  <label>نسبة الضريبة %</label><input id="c_rate" type="number" value="${esc(c.rate)}">
  <label>الأسعار المدخلة</label><select id="c_incl"><option value="1" ${c.incl?'selected':''}>شاملة الضريبة</option><option value="0" ${c.incl?'':'selected'}>غير شاملة</option></select>
+ <label>طباعة الفاتورة تلقائياً بعد الإصدار</label><select id="c_autop"><option value="1" ${c.autop!==false?'selected':''}>نعم</option><option value="0" ${c.autop===false?'selected':''}>لا</option></select>
  <label>عرض الورق</label><select id="c_paper"><option value="80" ${c.paper==='80'?'selected':''}>80 مم</option><option value="58" ${c.paper==='58'?'selected':''}>58 مم</option></select>
  <label>نص أسفل الفاتورة</label><input id="c_footer" value="${esc(c.footer)}">
  <label>الرقم السري ${hasPin()?'(مفعّل — اتركه فارغاً للإبقاء عليه)':'(اختياري)'}</label><input id="c_pin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="${hasPin()?'••••':''}">
@@ -491,10 +492,10 @@ async function act(a,v,el){
   const inv={id:uid(),no,ts:now.toISOString(),date:dstr(now),shift:sh.id,shiftName:sh.name||'',cashier:sh.cashier,items:S.cart.map(i=>({name:i.name,price:i.price,qty:i.qty,amt:i.amt,fuel:!!i.fuel,pump:i.pump||''})),...c,rate:S.cfg.rate,pay:S.pay,cust:S.cust.trim().slice(0,80)};
   inv.qr=zatcaB64(S.cfg.store,S.cfg.vat,inv.ts.replace(/\.\d+Z$/,'Z'),f2(c.total).replace(/,/g,''),f2(c.vat).replace(/,/g,''));
   await put('invoices',inv);await setMeta('no',no);S.invoices.unshift(inv);
-  S.cart=[];S.disc=0;S.cust='';S.cartOpen=false;render();showInvoice(inv,true);break}
+  S.cart=[];S.disc=0;S.cust='';S.cartOpen=false;render();showInvoice(inv,true);if(S.cfg.autop!==false)setTimeout(()=>{if($('#rcpt'))printNow()},700);break}
  case 'showinv':{const i=S.invoices.find(i=>i.id===v);if(i)showInvoice(i);break}
  case 'closem':closeModal();S.K=null;break;
- case 'print':{const st=document.createElement('style');st.id='pgs';st.textContent='@page{size:'+(S.cfg.paper==='58'?'58mm':'80mm')+' auto;margin:2mm}';document.head.appendChild(st);window.addEventListener('afterprint',()=>st.remove(),{once:true});window.print();break}
+ case 'print':printNow();break;
  case 'share':{
   const inv=S.invoices.find(i=>i.id===v);const cv=$('#qrc');
   const blob=await new Promise(r=>cv.toBlob(r));
@@ -527,7 +528,7 @@ async function act(a,v,el){
  case 'delemp':S.cfg.employees.splice(num(v),1);await setMeta('cfg',S.cfg);render();break;
  case 'saveshifts':{const n=$('#c_shn').value.split(/[,،\n]/).map(x=>x.trim().slice(0,30)).filter(Boolean).slice(0,6);if(!n.length)return toast('اكتب اسم وردية واحدة على الأقل');S.cfg.shiftNames=n;S.shType=null;await setMeta('cfg',S.cfg);toast('تم الحفظ');render();break}
  case 'savecfg':{
-  const c={...S.cfg,store:$('#c_store').value.trim(),vat:$('#c_vat').value.trim(),phone:$('#c_phone').value,addr:$('#c_addr').value,rate:num($('#c_rate').value),incl:$('#c_incl').value==='1',paper:$('#c_paper').value==='58'?'58':'80',footer:$('#c_footer').value};
+  const c={...S.cfg,store:$('#c_store').value.trim(),vat:$('#c_vat').value.trim(),phone:$('#c_phone').value,addr:$('#c_addr').value,rate:num($('#c_rate').value),incl:$('#c_incl').value==='1',paper:$('#c_paper').value==='58'?'58':'80',autop:$('#c_autop').value!=='0',footer:$('#c_footer').value};
   if(!c.store)return toast('الاسم مطلوب');
   const np=$('#c_pin').value,rm=$('#c_nopin')&&$('#c_nopin').checked;
   if(rm)await setPin(c,'');else if(np)await setPin(c,np);
@@ -568,7 +569,7 @@ async function restore(f){
   if(!askOk('ستُستبدل جميع البيانات الحالية بالنسخة. متابعة؟'))return;
   const P=(d.products||[]).map(cleanProduct).filter(Boolean),I=(d.invoices||[]).map(cleanInvoice).filter(Boolean),H=(d.shifts||[]).map(cleanShift).filter(Boolean);
   const old=S.cfg||{},nc={...DEF,...(d.cfg||{})};
-  const cfg={...DEF,store:sstr(nc.store,80),vat:sstr(nc.vat,15).replace(/\D/g,''),rate:num(nc.rate),incl:!!nc.incl,phone:sstr(nc.phone,30),addr:sstr(nc.addr,120),footer:sstr(nc.footer,120),paper:nc.paper==='58'?'58':'80',
+  const cfg={...DEF,store:sstr(nc.store,80),vat:sstr(nc.vat,15).replace(/\D/g,''),rate:num(nc.rate),incl:!!nc.incl,phone:sstr(nc.phone,30),addr:sstr(nc.addr,120),footer:sstr(nc.footer,120),paper:nc.paper==='58'?'58':'80',autop:nc.autop!==false,
    employees:(Array.isArray(nc.employees)?nc.employees:[]).map(x=>sstr(x,60)).filter(Boolean).slice(0,40),shiftNames:(Array.isArray(nc.shiftNames)?nc.shiftNames:DEF.shiftNames).map(x=>sstr(x,30)).filter(Boolean).slice(0,6),
    logo:okLogo(nc.logo)?nc.logo:'',pin:'',pinh:old.pinh||'',salt:old.salt||''};
   if(!cfg.shiftNames.length)cfg.shiftNames=DEF.shiftNames;
@@ -631,3 +632,16 @@ window.addEventListener('online',render);window.addEventListener('offline',rende
  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
+
+function printNow(){const st=document.createElement('style');st.id='pgs';st.textContent='@page{size:'+(S.cfg.paper==='58'?'58mm':'80mm')+' auto;margin:2mm}';document.head.appendChild(st);window.addEventListener('afterprint',()=>st.remove(),{once:true});window.print()}
+
+/* زر الرجوع في أندرويد: يغلق النافذة ثم يعود للشاشة الرئيسية (الوقود)، ولا يخرج إلا بضغطتين متتاليتين من الشاشة الرئيسية */
+(()=>{let armed=false,t=0;
+ try{history.replaceState({g:0},'');history.pushState({g:1},'')}catch(_){return}
+ addEventListener('popstate',()=>{
+  const guard=()=>{try{history.pushState({g:1},'')}catch(_){}};
+  if($('#modal')){closeModal();S.K=null;guard();return}
+  if(S.cartOpen){S.cartOpen=false;render();guard();return}
+  if(S.tab!=='sell'){S.tab='sell';render();guard();return}
+  if(!armed){armed=true;toast('اضغط رجوع مرة أخرى للخروج');guard();clearTimeout(t);t=setTimeout(()=>{armed=false},2000);return}
+  history.back()})})();
