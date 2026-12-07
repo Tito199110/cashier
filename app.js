@@ -4,7 +4,7 @@
    برنامج مرخّص بمفتاح تنشيط. يُمنع النسخ أو إعادة التوزيع أو إزالة الترخيص أو حقوق الملكية.
    Licensed software. Copying, redistribution or removing licensing/copyright notices is prohibited. */
 if(window.top!==window.self){document.documentElement.innerHTML='';throw new Error('frame')}
-const OWNER={name:'MOHAMED SHOGI',wa:'966531162989',phone:'+966 53 116 2989',year:2026,ver:'1.2.1'};
+const OWNER={name:'MOHAMED SHOGI',wa:'966531162989',phone:'+966 53 116 2989',year:2026,ver:'1.2.2'};
 const LIC_PUB={"kty":"EC","crv":"P-256","x":"j-rKDYu9SbwShMuqdVIA7bdJizvxUEaz9dMB4Un_wxI","y":"3pVK2poSz5sRa843hu41ZMiSBwXz1tv5PCkPTyzgOEg"};
 const TRIAL_DAYS=14;
 let LANG=(()=>{try{return localStorage.getItem('lang')||'ar'}catch(e){return 'ar'}})();

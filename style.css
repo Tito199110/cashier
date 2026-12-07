@@ -155,3 +155,19 @@ a.btn{color:#fff}
 .rcpt canvas{width:128px;height:128px;margin:10px auto 6px}
 .rcpt .ft{text-align:center;font-weight:700;font-size:12px;border-top:1px dashed #000;padding-top:6px}
 @media print{.rcpt{font-size:12px;color:#000}.rcpt *{color:#000!important}}
+
+/* v1.2.2 - طباعة حرارية أوضح: خط أكبر وأسود وثقيل */
+@media print{
+ .rcpt,.rcpt *{color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-shadow:0 0 0 #000}
+ .rcpt{font-size:16px!important;font-weight:700;line-height:1.55;max-width:none;width:100%}
+ .rcpt h4{font-size:24px!important;font-weight:900}
+ .rcpt .rsub,.rcpt .meta,.rcpt .rq,.rcpt .rr,.rcpt .ih{font-size:15px!important;font-weight:700}
+ .rcpt .rn{font-size:17px!important;font-weight:900}
+ .rcpt .ttl{font-size:16px!important;font-weight:900;border-width:3px}
+ .rcpt .tot{font-size:22px!important;font-weight:900;border-width:3px}
+ .rcpt .ri{border-bottom:2px dashed #000}
+ .rcpt .sep,.rcpt .ft{border-color:#000;border-top-width:2px}
+ .rcpt .ft{font-size:16px!important;font-weight:900}
+ .rcpt canvas{width:150px;height:150px}
+ .rcpt .rlogo{filter:grayscale(1) contrast(2)}
+}
