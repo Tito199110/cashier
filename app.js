@@ -4,7 +4,7 @@
    برنامج مرخّص بمفتاح تنشيط. يُمنع النسخ أو إعادة التوزيع أو إزالة الترخيص أو حقوق الملكية.
    Licensed software. Copying, redistribution or removing licensing/copyright notices is prohibited. */
 if(window.top!==window.self){document.documentElement.innerHTML='';throw new Error('frame')}
-const OWNER={name:'MOHAMED SHOGI',wa:'966531162989',phone:'+966 53 116 2989',year:2026,ver:'1.2'};
+const OWNER={name:'MOHAMED SHOGI',wa:'966531162989',phone:'+966 53 116 2989',year:2026,ver:'1.2.1'};
 const LIC_PUB={"kty":"EC","crv":"P-256","x":"j-rKDYu9SbwShMuqdVIA7bdJizvxUEaz9dMB4Un_wxI","y":"3pVK2poSz5sRa843hu41ZMiSBwXz1tv5PCkPTyzgOEg"};
 const TRIAL_DAYS=14;
 let LANG=(()=>{try{return localStorage.getItem('lang')||'ar'}catch(e){return 'ar'}})();
@@ -71,7 +71,8 @@ let S={cfg:null,products:[],invoices:[],shifts:[],tab:'sell',cart:[],q:'',locked
 const DEF={store:'',vat:'',rate:15,incl:true,pin:'',pinh:'',salt:'',phone:'',addr:'',footer:'شكراً لزيارتكم',paper:'80',employees:[],shiftNames:['صباحية','مسائية'],logo:''};
 const PAYS={cash:'نقداً',card:'شبكة',transfer:'تحويل'};
 const PAYS2={cash:'نقداً Cash',card:'شبكة Card',transfer:'تحويل Transfer'};
-const isFuel=p=>p.fuel??/بنزين|ديزل|وقود|كيروسين|غاز/.test(p.name||'');
+const FUEL_RE=/بنزين|ديزل|وقود|كيروسين|غاز|petrol|gasoline|diesel|fuel|unleaded|\b(91|95|98)\b/i;
+const isFuel=p=>p.fuel===true||(!p.fm&&FUEL_RE.test(p.name||''));
 const fuelColor=n=>/95/.test(n)?'#d9382b':/91/.test(n)?'#1a9a55':/98|ممتاز/.test(n)?'#7b3fb5':/ديزل/.test(n)?'#e0a100':'#2a7fb8';
 const lineTotal=i=>i.amt!=null?num(i.amt):r2(num(i.price)*num(i.qty));
 const okLogo=l=>typeof l==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(l)&&l.length<400000;
@@ -375,21 +376,20 @@ function modal(html){closeModal();const d=document.createElement('div');d.classN
 function closeModal(){const m=$('#modal');if(m)m.remove()}
 function receipt(inv){
  const c=S.cfg,w=c.paper==='58'?'58mm':'72mm';
- const t=(a,b,x,y)=>`<span>${a} / ${b}</span><span class="num">${x}</span>`;
+ const r=(a,b,x,cls='')=>`<div class="rr ${cls}"><span>${a} / ${b}</span><span class="num">${x}</span></div>`;
  return `<div class="rcpt" id="rcpt" data-nt style="max-width:${w}">${okLogo(c.logo)?`<img src="${c.logo}" alt="" class="rlogo">`:''}<h4>${esc(c.store)}</h4>
- <div class="c">${c.addr?esc(c.addr)+'<br>':''}${c.phone?'هاتف / Tel: '+esc(c.phone)+'<br>':''}الرقم الضريبي / VAT No: ${esc(c.vat)}</div>
- <div class="c"><b>فاتورة ضريبية مبسطة / Simplified Tax Invoice</b>${inv.void?'<br><b>*** ملغاة / VOID ***</b>':''}</div>
- <div class="t"><span>رقم / No: ${esc(inv.no)}</span><span class="num">${tstr(inv.ts)}</span></div>
- ${inv.shiftName||inv.cashier?`<div>الكاشير / Cashier: ${esc(inv.cashier||'')}${inv.shiftName?' · '+esc(inv.shiftName):''}</div>`:''}
- ${inv.cust?`<div>العميل / Customer: ${esc(inv.cust)}</div>`:''}
- <table><tr><th>الصنف<br>Item</th><th>الكمية<br>Qty</th><th>السعر<br>Price</th><th>المجموع<br>Total</th></tr>
- ${inv.items.map(i=>`<tr><td>${esc(i.name)}${i.pump?' (P'+esc(i.pump)+')':''}</td><td class="num">${fq(i.qty)}${i.fuel?' L':''}</td><td class="num">${f2(i.price)}</td><td class="num">${f2(lineTotal(i))}</td></tr>`).join('')}</table>
- ${inv.disc?`<div class="t">${t('الخصم','Discount',f2(inv.disc))}</div>`:''}
- <div class="t">${t('قبل الضريبة','Subtotal',f2(inv.sub))}</div>
- <div class="t">${t('ضريبة','VAT '+esc(inv.rate)+'%',f2(inv.vat))}</div>
- <div class="t"><b>الإجمالي / Total</b><b class="num">${f2(inv.total)}</b></div>
- <div class="t"><span>الدفع / Payment</span><span>${PAYS2[inv.pay]||''}</span></div>
- <canvas id="qrc"></canvas><div class="c">${esc(c.footer)}</div></div>`}
+ <div class="c rsub">${c.addr?esc(c.addr)+'<br>':''}${c.phone?'هاتف / Tel: <span class="num">'+esc(c.phone)+'</span><br>':''}الرقم الضريبي / VAT No: <b class="num">${esc(c.vat)}</b></div>
+ <div class="ttl">فاتورة ضريبية مبسطة<br>Simplified Tax Invoice</div>${inv.void?'<div class="ttl void">*** ملغاة / VOID ***</div>':''}
+ <div class="meta"><span>رقم / No</span><b class="num">${esc(inv.no)}</b><span>التاريخ / Date</span><b class="num">${tstr(inv.ts)}</b>${inv.shiftName||inv.cashier?`<span>الكاشير / Cashier</span><b>${esc(inv.cashier||'')}${inv.shiftName?' · '+esc(inv.shiftName):''}</b>`:''}${inv.cust?`<span>العميل / Customer</span><b>${esc(inv.cust)}</b>`:''}</div>
+ <div class="ih"><span>الصنف / Item</span><span>المجموع / Total</span></div>
+ ${inv.items.map(i=>`<div class="ri"><div class="rn">${esc(i.name)}${i.pump?' <small>(P'+esc(i.pump)+')</small>':''}</div><div class="rq"><span class="num">${fq(i.qty)}${i.fuel?' L':''} × ${f2(i.price)}</span><b class="num">${f2(lineTotal(i))}</b></div></div>`).join('')}
+ <div class="sep"></div>
+ ${inv.disc?r('الخصم','Discount',f2(inv.disc)):''}
+ ${r('الإجمالي قبل الضريبة','Subtotal',f2(inv.sub))}
+ ${r('ضريبة القيمة المضافة','VAT '+esc(inv.rate)+'%',f2(inv.vat))}
+ <div class="tot"><span>الإجمالي / Total</span><span class="num">${f2(inv.total)} <small>SAR</small></span></div>
+ ${r('طريقة الدفع','Payment',PAYS2[inv.pay]||'')}
+ <canvas id="qrc"></canvas><div class="ft">${esc(c.footer)}</div></div>`}
 function showInvoice(inv,fresh){
  modal(`<div class="noprint row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">${fresh?'تم إصدار الفاتورة ✓':'<span>فاتورة</span> <span data-nt>'+esc(inv.no)+'</span>'}</h3><button class="btn sec sm" data-a="closem">إغلاق</button></div>
  ${receipt(inv)}
@@ -493,7 +493,7 @@ async function act(a,v,el){
   S.cart=[];S.disc=0;S.cust='';S.cartOpen=false;render();showInvoice(inv,true);break}
  case 'showinv':{const i=S.invoices.find(i=>i.id===v);if(i)showInvoice(i);break}
  case 'closem':closeModal();S.K=null;break;
- case 'print':window.print();break;
+ case 'print':{const st=document.createElement('style');st.id='pgs';st.textContent='@page{size:'+(S.cfg.paper==='58'?'58mm':'80mm')+' auto;margin:2mm}';document.head.appendChild(st);window.addEventListener('afterprint',()=>st.remove(),{once:true});window.print();break}
  case 'share':{
   const inv=S.invoices.find(i=>i.id===v);const cv=$('#qrc');
   const blob=await new Promise(r=>cv.toBlob(r));
@@ -506,16 +506,17 @@ async function act(a,v,el){
   inv.void=true;inv.voidWhy=why.slice(0,200);inv.voidTs=new Date().toISOString();await put('invoices',inv);closeModal();render();toast('أُلغيت الفاتورة '+inv.no);break}
  case 'editprod':{
   const p=v?S.products.find(x=>x.id===v):{id:'',name:'',price:'',code:'',fuel:false};if(!p)return;
-  const fu=v?isFuel(p):false;
+  const fu=v?isFuel(p):false;const auto=!v;
   modal(`<h3>${v?'تعديل صنف':'صنف جديد'}</h3><label>الاسم</label><input id="p_name" value="${esc(p.name)}">
-  <label>النوع</label><div class="seg"><button class="${fu?'on':''}" data-a="ptype" data-v="1">وقود (يُباع باللتر)</button><button class="${fu?'':'on'}" data-a="ptype" data-v="0">منتج / خدمة</button></div><input type="hidden" id="p_fuel" value="${fu?1:0}">
+  <label>النوع</label><div class="seg"><button class="${fu?'on':''}" data-a="ptype" data-v="1">وقود (يُباع باللتر)</button><button class="${fu?'':'on'}" data-a="ptype" data-v="0">منتج / خدمة</button></div><input type="hidden" id="p_fuel" value="${auto?'a':fu?1:0}"><div class="mut" style="font-size:12px;margin-top:4px">${auto?'يُحدَّد النوع تلقائياً من الاسم (بنزين/ديزل = وقود) ما لم تختره بنفسك.':''}</div>
   <label id="p_pl">${fu?'سعر اللتر':'السعر'}</label><input id="p_price" type="number" inputmode="decimal" value="${esc(p.price)}">
   <label>الباركود (اختياري)</label><input id="p_code" value="${esc(p.code||'')}">
   <p class="row"><button class="btn sp" data-a="saveprod" data-v="${esc(p.id)}">حفظ</button>${v?`<button class="btn red" data-a="delprod" data-v="${esc(p.id)}">حذف</button>`:''}<button class="btn sec" data-a="closem">إلغاء</button></p>`);break}
  case 'ptype':{$('#p_fuel').value=v;document.querySelectorAll('#modal .seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('#p_pl').textContent=tr(v==='1'?'سعر اللتر':'السعر');break}
  case 'saveprod':{
   const name=$('#p_name').value.trim(),price=Number($('#p_price').value);if(!name||!(price>=0)||$('#p_price').value==='')return toast('أكمل الاسم والسعر');
-  const p={id:v||uid(),name:name.slice(0,80),price,code:$('#p_code').value.trim().slice(0,40),fuel:$('#p_fuel').value==='1'};
+  const sel=$('#p_fuel').value,guess=FUEL_RE.test(name),fuel=sel==='a'?guess:sel==='1';
+  const p={id:v||uid(),name:name.slice(0,80),price,code:$('#p_code').value.trim().slice(0,40),fuel};if(fuel!==guess)p.fm=true;
   await put('products',p);const i=S.products.findIndex(x=>x.id===p.id);i>=0?S.products[i]=p:S.products.push(p);
   S.products.sort((a,b)=>(isFuel(b)-isFuel(a))||a.name.localeCompare(b.name,'ar'));closeModal();render();break}
  case 'delprod':if(askOk('حذف الصنف؟ (الفواتير السابقة لا تتأثر)')){await del('products',v);S.products=S.products.filter(x=>x.id!==v);closeModal();render()}break;
@@ -545,7 +546,7 @@ function dl(name,text,type){const a=document.createElement('a');a.href=URL.creat
 /* ---------- تنظيف بيانات الاستعادة ---------- */
 const sid=s=>String(s??'').replace(/[^\w-]/g,'').slice(0,40);
 const sstr=(s,n=120)=>String(s??'').slice(0,n);
-function cleanProduct(p){const price=Number(p.price);if(!p||!p.name||!(price>=0))return null;const o={id:sid(p.id)||uid(),name:sstr(p.name,80),price,code:sstr(p.code,40)};if(p.fuel!==undefined)o.fuel=!!p.fuel;return o}
+function cleanProduct(p){const price=Number(p.price);if(!p||!p.name||!(price>=0))return null;const o={id:sid(p.id)||uid(),name:sstr(p.name,80),price,code:sstr(p.code,40)};if(p.fuel!==undefined)o.fuel=!!p.fuel;if(p.fm)o.fm=true;return o}
 function cleanInvoice(i){
  if(!i||!Array.isArray(i.items)||!Number.isFinite(Number(i.no))||isNaN(Date.parse(i.ts)))return null;
  const o={id:sid(i.id)||uid(),no:Number(i.no),ts:new Date(i.ts).toISOString(),date:sstr(i.date,10).replace(/[^\d-]/g,''),shift:sid(i.shift),shiftName:sstr(i.shiftName,40),cashier:sstr(i.cashier,60),

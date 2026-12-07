@@ -136,3 +136,22 @@ header .logo{overflow:hidden}header .logo img{width:100%;height:100%;object-fit:
 html[dir=ltr] th,html[dir=ltr] td,html[dir=ltr] label{text-align:left}
 html[dir=rtl] th,html[dir=rtl] td,html[dir=rtl] label{text-align:right}
 a.btn{color:#fff}
+
+/* v1.2.1 - فاتورة حرارية احترافية */
+.rcpt{padding:12px 10px;font-size:13px;line-height:1.5}
+.rcpt h4{font-size:18px;margin:2px 0 4px}
+.rcpt .rsub{font-size:11.5px}
+.rcpt .ttl{margin:8px 0;padding:5px 0;border-top:2px solid #000;border-bottom:2px solid #000;text-align:center;font-weight:800;font-size:12.5px;line-height:1.35}
+.rcpt .ttl.void{border-color:#c00;color:#c00}
+.rcpt .meta{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:12px;margin-bottom:8px}
+.rcpt .meta b{text-align:end}
+.rcpt .ih{display:flex;justify-content:space-between;font-weight:800;font-size:11.5px;border-bottom:1px solid #000;padding-bottom:3px}
+.rcpt .ri{padding:5px 0;border-bottom:1px dashed #888}
+.rcpt .rn{font-weight:700}
+.rcpt .rq{display:flex;justify-content:space-between;font-size:12px}
+.rcpt .sep{border-top:1px solid #000;margin:6px 0 4px}
+.rcpt .rr{display:flex;justify-content:space-between;font-size:12px}
+.rcpt .tot{display:flex;justify-content:space-between;align-items:center;border:2px solid #000;border-radius:4px;padding:6px 8px;margin:8px 0;font-size:16px;font-weight:800}
+.rcpt canvas{width:128px;height:128px;margin:10px auto 6px}
+.rcpt .ft{text-align:center;font-weight:700;font-size:12px;border-top:1px dashed #000;padding-top:6px}
+@media print{.rcpt{font-size:12px;color:#000}.rcpt *{color:#000!important}}
