@@ -4,7 +4,7 @@
    برنامج مرخّص بمفتاح تنشيط. يُمنع النسخ أو إعادة التوزيع أو إزالة الترخيص أو حقوق الملكية.
    Licensed software. Copying, redistribution or removing licensing/copyright notices is prohibited. */
 if(window.top!==window.self){document.documentElement.innerHTML='';throw new Error('frame')}
-const OWNER={name:'MOHAMED SHOGI',wa:'966531162989',phone:'+966 53 116 2989',year:2026,ver:'1.2.2'};
+const OWNER={name:'MOHAMED SHOGI',wa:'966531162989',phone:'+966 53 116 2989',year:2026,ver:'1.2.3'};
 const LIC_PUB={"kty":"EC","crv":"P-256","x":"j-rKDYu9SbwShMuqdVIA7bdJizvxUEaz9dMB4Un_wxI","y":"3pVK2poSz5sRa843hu41ZMiSBwXz1tv5PCkPTyzgOEg"};
 const TRIAL_DAYS=14;
 let LANG=(()=>{try{return localStorage.getItem('lang')||'ar'}catch(e){return 'ar'}})();
@@ -394,7 +394,8 @@ function showInvoice(inv,fresh){
  modal(`<div class="noprint row" style="margin-bottom:10px"><h3 class="sp" style="margin:0">${fresh?'تم إصدار الفاتورة ✓':'<span>فاتورة</span> <span data-nt>'+esc(inv.no)+'</span>'}</h3><button class="btn sec sm" data-a="closem">إغلاق</button></div>
  ${receipt(inv)}
  <p class="noprint row"><button class="btn sp" data-a="print">طباعة</button><button class="btn sec sp" data-a="share" data-v="${esc(inv.id)}">مشاركة</button>${inv.void?'':`<button class="btn red sm" data-a="void" data-v="${esc(inv.id)}">إلغاء</button>`}</p>`);
- drawQR($('#qrc'),inv.qr)}
+ drawQR($('#qrc'),inv.qr);thermalLogo($('#rcpt .rlogo'))}
+function thermalLogo(img){if(!img)return;const go=()=>{try{const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return;const k=Math.min(1,360/w),W=Math.round(w*k),H=Math.round(h*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H),p=d.data;for(let i=0;i<p.length;i+=4){const l=.3*p[i]+.59*p[i+1]+.11*p[i+2];const v=l<200?0:255;p[i]=p[i+1]=p[i+2]=v;p[i+3]=255}x.putImageData(d,0,0);img.src=cv.toDataURL('image/png')}catch(_){}};img.complete?go():img.addEventListener('load',go,{once:true})}
 
 /* ---------- الأحداث ---------- */
 document.addEventListener('click',async e=>{

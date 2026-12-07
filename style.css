@@ -156,18 +156,19 @@ a.btn{color:#fff}
 .rcpt .ft{text-align:center;font-weight:700;font-size:12px;border-top:1px dashed #000;padding-top:6px}
 @media print{.rcpt{font-size:12px;color:#000}.rcpt *{color:#000!important}}
 
-/* v1.2.2 - طباعة حرارية أوضح: خط أكبر وأسود وثقيل */
+/* v1.2.3 - طباعة حرارية واضحة ومضغوطة */
 @media print{
- .rcpt,.rcpt *{color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-shadow:0 0 0 #000}
- .rcpt{font-size:16px!important;font-weight:700;line-height:1.55;max-width:none;width:100%}
- .rcpt h4{font-size:24px!important;font-weight:900}
- .rcpt .rsub,.rcpt .meta,.rcpt .rq,.rcpt .rr,.rcpt .ih{font-size:15px!important;font-weight:700}
- .rcpt .rn{font-size:17px!important;font-weight:900}
- .rcpt .ttl{font-size:16px!important;font-weight:900;border-width:3px}
- .rcpt .tot{font-size:22px!important;font-weight:900;border-width:3px}
- .rcpt .ri{border-bottom:2px dashed #000}
- .rcpt .sep,.rcpt .ft{border-color:#000;border-top-width:2px}
- .rcpt .ft{font-size:16px!important;font-weight:900}
- .rcpt canvas{width:150px;height:150px}
- .rcpt .rlogo{filter:grayscale(1) contrast(2)}
+ .rcpt,.rcpt *{color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .rcpt{font-size:14.5px!important;font-weight:700;line-height:1.35;max-width:none;width:100%;padding:0}
+ .rcpt h4{font-size:21px!important;font-weight:900;margin:0 0 2px}
+ .rcpt .rsub,.rcpt .meta,.rcpt .rq,.rcpt .rr,.rcpt .ih{font-size:13.5px!important;font-weight:700}
+ .rcpt .rn{font-size:15px!important;font-weight:900}
+ .rcpt .ttl{font-size:14px!important;font-weight:900;border-width:2px;margin:5px 0;padding:3px 0}
+ .rcpt .tot{font-size:19px!important;font-weight:900;border-width:2px;margin:5px 0;padding:4px 6px}
+ .rcpt .ri{border-bottom:1px dashed #000;padding:3px 0}
+ .rcpt .meta{margin-bottom:4px}
+ .rcpt .sep,.rcpt .ft{border-color:#000;border-top-width:1px;margin:4px 0}
+ .rcpt .ft{font-size:14px!important;font-weight:900;padding-top:4px}
+ .rcpt canvas{width:120px;height:120px;margin:6px auto 4px}
+ .rcpt .rlogo{max-width:60mm;max-height:22mm;margin:0 auto 2px;filter:none}
 }
